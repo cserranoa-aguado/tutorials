@@ -7,6 +7,14 @@ class EstatePropertyOffer(models.Model):
     _name = "estate.property.offer"
     _description = "Property Offer"
 
+    # Constraints
+    _check_price = models.Constraint(
+        "CHECK( price > 0)",
+        "The offer price must be strictly positive"
+    )
+
+
+    # Fields
     price = fields.Float()
     status = fields.Selection(
         selection=[
