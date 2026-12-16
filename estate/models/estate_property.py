@@ -1,10 +1,11 @@
-from odoo import fields, models
+from datetime import timedelta
+from odoo import api, fields, models
 
 class EstateProperty(models.Model):
     _name = "estate.property"
     _description = "Estate Property"
     
-    
+    # Fields
     name = fields.Char(required=True)
     description = fields.Text()
     postcode = fields.Char()
@@ -49,6 +50,42 @@ class EstateProperty(models.Model):
     
     tag_ids = fields.Many2many("estate.property.tag", string="Tags")
     offer_ids = fields.One2many("estate.property.offer", "property_id", string="Offers")
+    total_area = fields.Integer(compute="_compute_total_area",string="Total Area (sqm)")
+    best_price = fields.Float(compute="_compute_best_price", string="Best Offer")
    
-  
    
+   
+   
+    #Methods
+
+    @api.depends("living_area","garden_area")
+    def _compute_total_area(self):
+        for record in self:
+            record.total_area = record.living_area + record.garden_area
+            
+    @api.depends("offer_ids.price")
+    def _compute_best_price(self):
+        for record in self:
+            record.best_price = max(record.offer_ids.mapped("price"), default=0)
+            
+            
+    @api.depends("create_date", "validity")
+    def _compute_date_deadline(self):
+        for record in self:
+            fecha_base = record.create_date.date() if record.create_date else fields.Date.today()
+            record.date_deadline = fecha_base + timedelta(days=record.validity)
+
+    def _inverse_date_deadline(self):
+        for record in self:
+            fecha_base = record.create_date.date() if record.create_date else fields.Date.today()
+            record.validity = (record.date_deadline - fecha_base).days
+            
+    @api.onchange("garden")
+    def _onchange_garden(self):
+            if self.garden:
+                self.garden_area = 10
+                self.garden_orientation = "north"
+            else:
+                self.garden_area = 0
+                self.garden_orientation = False
+        
