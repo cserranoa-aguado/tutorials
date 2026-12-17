@@ -6,6 +6,7 @@ from odoo.exceptions import UserError
 class EstatePropertyOffer(models.Model):
     _name = "estate.property.offer"
     _description = "Property Offer"
+    _order ="price desc"
 
     # Constraints
     _check_price = models.Constraint(
@@ -31,8 +32,14 @@ class EstatePropertyOffer(models.Model):
             inverse="_inverse_date_deadline",
             string="Deadline",
         )
+    property_type_id = fields.Many2one(
+        related="property_id.property_type_id",
+        store=True,
+    )
     
     
+    # Methods
+       
     @api.depends("create_date", "validity")
     def _compute_date_deadline(self):
             for record in self:

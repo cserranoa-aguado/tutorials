@@ -5,6 +5,7 @@ from odoo.exceptions import UserError
 class EstateProperty(models.Model):
     _name = "estate.property"
     _description = "Estate Property"
+    _order ="id desc"
     
     # Constraints
     _check_expected_price = models.Constraint(
